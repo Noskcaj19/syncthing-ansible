@@ -1,0 +1,13 @@
+// Managed by Ansible. Only the listed paths are synchronized.
+{% for include_path in folder.include_paths | default([]) %}
+{% set normalized = include_path | regex_replace('^/+', '') | regex_replace('/+$', '') %}
+{% if normalized %}
+{% set parts = normalized.split('/') %}
+{% for depth in range(1, parts | length) %}
+!/{{ parts[:depth] | join('/') }}
+{% endfor %}
+!/{{ normalized }}
+!/{{ normalized }}/**
+{% endif %}
+{% endfor %}
+*

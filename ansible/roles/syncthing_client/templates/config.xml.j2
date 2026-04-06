@@ -1,0 +1,35 @@
+{% set server_host = groups['syncthing_server'][0] %}
+{% set server_device_id = hostvars[server_host].syncthing_device_id %}
+{% set server_address = hostvars[server_host].ansible_host %}
+<configuration version="37">
+{% for folder in syncthing_folders %}
+    <folder id="{{ folder.id }}" label="{{ folder.label }}" path="{{ syncthing_client_folder_paths[folder.id] | default(folder.client_path) }}" type="receiveonly" rescanIntervalS="3600" fsWatcherEnabled="true" fsWatcherDelayS="10">
+        <filesystemType>basic</filesystemType>
+        <device id="{{ syncthing_device_id }}"></device>
+        <device id="{{ server_device_id }}"></device>
+        <minDiskFree unit="%">1</minDiskFree>
+    </folder>
+{% endfor %}
+    <device id="{{ syncthing_device_id }}" name="{{ inventory_hostname }}" introducer="false" autoAcceptFolders="false">
+        <address>dynamic</address>
+    </device>
+    <device id="{{ server_device_id }}" name="{{ server_host }}" introducer="false" autoAcceptFolders="false">
+        <address>tcp://{{ server_address }}:22000</address>
+    </device>
+    <gui enabled="true" tls="false" debugging="false">
+        <address>{{ syncthing_gui_address }}</address>
+        <apikey>{{ syncthing_api_key }}</apikey>
+        <theme>default</theme>
+    </gui>
+    <options>
+        <listenAddress>{{ syncthing_listen_address }}</listenAddress>
+        <globalAnnounceEnabled>false</globalAnnounceEnabled>
+        <localAnnounceEnabled>true</localAnnounceEnabled>
+        <relaysEnabled>false</relaysEnabled>
+        <natEnabled>false</natEnabled>
+        <urAccepted>-1</urAccepted>
+        <crashReportingEnabled>false</crashReportingEnabled>
+        <globalAnnounceServer></globalAnnounceServer>
+        <startBrowser>false</startBrowser>
+    </options>
+</configuration>

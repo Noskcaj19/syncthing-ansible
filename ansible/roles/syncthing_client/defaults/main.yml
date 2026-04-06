@@ -1,0 +1,4 @@
+---
+syncthing_user: syncthing
+syncthing_config_dir: "/var/lib/syncthing/.local/state/syncthing"
+syncthing_client_folder_paths: {}

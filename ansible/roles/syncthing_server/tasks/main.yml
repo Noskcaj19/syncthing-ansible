@@ -1,0 +1,50 @@
+---
+- name: Create server folder directories
+  ansible.builtin.file:
+    path: "{{ item.server_path }}"
+    state: directory
+    owner: "{{ syncthing_user }}"
+    group: "{{ syncthing_user }}"
+    mode: "0750"
+  loop: "{{ syncthing_folders }}"
+
+- name: Template server folder allowlists
+  ansible.builtin.template:
+    src: "{{ playbook_dir }}/templates/folder-allowlist.stignore.j2"
+    dest: "{{ folder.server_path }}/.stignore"
+    owner: "{{ syncthing_user }}"
+    group: "{{ syncthing_user }}"
+    mode: "0640"
+  loop: "{{ syncthing_folders }}"
+  loop_control:
+    loop_var: folder
+    label: "{{ folder.id }}"
+  when: folder.include_paths is defined and folder.include_paths | length > 0
+  notify: restart syncthing
+
+- name: Remove server folder allowlists when not configured
+  ansible.builtin.file:
+    path: "{{ folder.server_path }}/.stignore"
+    state: absent
+  loop: "{{ syncthing_folders }}"
+  loop_control:
+    loop_var: folder
+    label: "{{ folder.id }}"
+  when: folder.include_paths is not defined or folder.include_paths | length == 0
+  notify: restart syncthing
+
+- name: Template server config.xml
+  ansible.builtin.template:
+    src: config.xml.j2
+    dest: "{{ syncthing_config_dir }}/config.xml"
+    owner: "{{ syncthing_user }}"
+    group: "{{ syncthing_user }}"
+    mode: "0600"
+  notify: restart syncthing
+
+- name: Enable and start syncthing service
+  ansible.builtin.systemd:
+    name: "syncthing@{{ syncthing_user }}.service"
+    enabled: true
+    state: started
+    daemon_reload: true

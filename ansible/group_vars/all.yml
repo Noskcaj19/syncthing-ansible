@@ -1,0 +1,11 @@
+---
+syncthing_user: syncthing
+syncthing_gui_address: "127.0.0.1:8384"
+syncthing_listen_address: "tcp://:22000"
+syncthing_api_key: "CHANGE-ME-USE-ANSIBLE-VAULT"
+
+syncthing_folders:
+  - id: "shared-data"
+    label: "Shared Data"
+    server_path: "/srv/syncthing/shared-data"
+    client_path: "/opt/syncthing/shared-data"

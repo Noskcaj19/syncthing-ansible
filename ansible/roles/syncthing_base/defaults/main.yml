@@ -1,0 +1,4 @@
+---
+syncthing_user: syncthing
+syncthing_home_dir: "/var/lib/syncthing"
+syncthing_config_dir: "/var/lib/syncthing/.local/state/syncthing"

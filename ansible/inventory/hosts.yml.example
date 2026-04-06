@@ -1,0 +1,19 @@
+---
+all:
+  children:
+    syncthing_server:
+      hosts:
+        sync-server.example.com:
+          ansible_host: 192.168.1.10
+
+    syncthing_clients:
+      hosts:
+        client-01.example.com:
+          ansible_host: 192.168.1.21
+        client-02.example.com:
+          ansible_host: 192.168.1.22
+        client-03.example.com:
+          ansible_host: 192.168.1.23
+          # Override folder destination on this client:
+          # syncthing_client_folder_paths:
+          #   shared-data: "/custom/path/shared-data"

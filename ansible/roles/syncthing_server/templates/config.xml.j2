@@ -1,0 +1,36 @@
+<configuration version="37">
+{% for folder in syncthing_folders %}
+    <folder id="{{ folder.id }}" label="{{ folder.label }}" path="{{ folder.server_path }}" type="sendonly" rescanIntervalS="3600" fsWatcherEnabled="true" fsWatcherDelayS="10">
+        <filesystemType>basic</filesystemType>
+        <device id="{{ syncthing_device_id }}"></device>
+{% for client in groups['syncthing_clients'] %}
+        <device id="{{ hostvars[client].syncthing_device_id }}"></device>
+{% endfor %}
+        <minDiskFree unit="%">1</minDiskFree>
+    </folder>
+{% endfor %}
+    <device id="{{ syncthing_device_id }}" name="{{ inventory_hostname }}" introducer="false" autoAcceptFolders="false">
+        <address>dynamic</address>
+    </device>
+{% for client in groups['syncthing_clients'] %}
+    <device id="{{ hostvars[client].syncthing_device_id }}" name="{{ client }}" introducer="false" autoAcceptFolders="false">
+        <address>dynamic</address>
+    </device>
+{% endfor %}
+    <gui enabled="true" tls="false" debugging="false">
+        <address>{{ syncthing_gui_address }}</address>
+        <apikey>{{ syncthing_api_key }}</apikey>
+        <theme>default</theme>
+    </gui>
+    <options>
+        <listenAddress>{{ syncthing_listen_address }}</listenAddress>
+        <globalAnnounceEnabled>false</globalAnnounceEnabled>
+        <localAnnounceEnabled>true</localAnnounceEnabled>
+        <relaysEnabled>false</relaysEnabled>
+        <natEnabled>false</natEnabled>
+        <urAccepted>-1</urAccepted>
+        <crashReportingEnabled>false</crashReportingEnabled>
+        <globalAnnounceServer></globalAnnounceServer>
+        <startBrowser>false</startBrowser>
+    </options>
+</configuration>
