@@ -2,20 +2,20 @@
 # Play 1: Install syncthing and collect device IDs from all hosts
 - name: Install Syncthing and collect device IDs
   hosts: syncthing_server:syncthing_clients
-  become: true
+  become: "{{ ansible_connection | default('ssh') not in ['winrm', 'psrp'] }}"
   roles:
     - syncthing_base
 
 # Play 2: Configure the server with all client device IDs
 - name: Configure Syncthing server
   hosts: syncthing_server
-  become: true
+  become: "{{ ansible_connection | default('ssh') not in ['winrm', 'psrp'] }}"
   roles:
     - syncthing_server
 
 # Play 3: Configure clients with the server device ID
 - name: Configure Syncthing clients
   hosts: syncthing_clients
-  become: true
+  become: "{{ ansible_connection | default('ssh') not in ['winrm', 'psrp'] }}"
   roles:
     - syncthing_client

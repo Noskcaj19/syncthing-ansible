@@ -24,20 +24,26 @@ reporting are disabled. Only local LAN announce is left enabled.
 
 ## Quick Start
 
-1. Copy the example inventory and edit it:
+1. Install the required Ansible collections:
+
+   ```bash
+   ansible-galaxy collection install -r requirements.yml
+   ```
+
+2. Copy the example inventory and edit it:
 
    ```bash
    cp inventory/hosts.yml.example inventory/hosts.yml
    vim inventory/hosts.yml
    ```
 
-2. Set your API key (use Ansible Vault for production):
+3. Set your API key (use Ansible Vault for production):
 
    ```bash
    ansible-vault edit group_vars/all.yml
    ```
 
-3. Define shared folders in `group_vars/all.yml`:
+4. Define shared folders in `group_vars/all.yml`:
 
    ```yaml
    syncthing_folders:
@@ -50,7 +56,7 @@ reporting are disabled. Only local LAN announce is left enabled.
          - "photos/2025"
    ```
 
-4. Run the playbook:
+5. Run the playbook:
 
    ```bash
    ansible-playbook -i inventory/hosts.yml playbook.yml
@@ -98,6 +104,18 @@ Syncthing applies ignore rules from `.stignore` in the shared folder root; the
 role writes the same allowlist on both server and clients so paths outside the
 allowlist are ignored everywhere.
 
+### Windows Notes
+
+- Windows hosts are supported for both the sender and receivers.
+- The roles install Syncthing with Chocolatey on Windows and manage a Windows
+  service named `Syncthing`.
+- The default Windows config directory is `C:\ProgramData\Syncthing`.
+- By default the Windows service runs as `LocalSystem`. Override
+  `syncthing_windows_service_username` and
+  `syncthing_windows_service_password` if you need a different service account.
+- Ensure the Windows service account can read and write the folders you assign
+  to Syncthing.
+
 ### Per-Client Overrides (`host_vars/<client>.yml`)
 
 A client can override the destination path for any folder:
@@ -109,6 +127,24 @@ syncthing_client_folder_paths:
 
 If not set, the `client_path` from the folder definition is used.
 
+Windows receivers can use the same override with a Windows path:
+
+```yaml
+syncthing_client_folder_paths:
+  shared-data: "C:\\Syncthing\\shared-data"
+```
+
+### Per-Server Overrides (`host_vars/<server>.yml`)
+
+The sender can override its source path for any folder:
+
+```yaml
+syncthing_server_folder_paths:
+  shared-data: "C:\\Syncthing\\shared-data"
+```
+
+If not set, the `server_path` from the folder definition is used.
+
 ## Adding a New Client
 
 1. Add the host to `inventory/hosts.yml` under `syncthing_clients`.
@@ -118,15 +154,19 @@ If not set, the `client_path` from the folder definition is used.
 
 ## Roles
 
-- **`syncthing_base`** — Installs Syncthing, creates system user, generates
-  keys, collects device ID.
+- **`syncthing_base`** — Installs Syncthing, creates the Linux system user when
+  needed, generates keys, collects device ID.
 - **`syncthing_server`** — Templates server config (sendonly folders, all
   client devices).
 - **`syncthing_client`** — Templates client config (receiveonly folders, server
   device only).
 
-## Systemd
+## Services
 
-Uses the `syncthing@.service` template unit shipped with the package. The
+Linux uses the `syncthing@.service` template unit shipped with the package. The
 service runs as the configured user (default: `syncthing`). Configuration lives
 at `~/.local/state/syncthing/`.
+
+Windows uses a `Syncthing` service created by Ansible. It runs Syncthing with a
+fixed `--home` directory so key generation, config templating, and service
+execution all use the same configuration path.

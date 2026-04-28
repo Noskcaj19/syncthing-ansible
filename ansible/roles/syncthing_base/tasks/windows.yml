@@ -1,0 +1,35 @@
+---
+- name: Install syncthing on Windows
+  chocolatey.chocolatey.win_chocolatey:
+    name: "{{ syncthing_windows_package_name }}"
+    state: present
+
+- name: Create syncthing config directory on Windows
+  ansible.windows.win_file:
+    path: "{{ syncthing_config_dir }}"
+    state: directory
+
+- name: Check whether syncthing keys already exist on Windows
+  ansible.windows.win_stat:
+    path: "{{ syncthing_config_dir }}\\cert.pem"
+  register: syncthing_windows_cert_stat
+
+- name: Generate syncthing keys on Windows
+  ansible.windows.win_command: >-
+    "{{ syncthing_binary }}"
+    generate
+    --home="{{ syncthing_config_dir }}"
+    --no-port-probing
+  when: not syncthing_windows_cert_stat.stat.exists
+
+- name: Read device ID on Windows
+  ansible.windows.win_command: >-
+    "{{ syncthing_binary }}"
+    device-id
+    --home="{{ syncthing_config_dir }}"
+  changed_when: false
+  register: syncthing_device_id_result
+
+- name: Set device ID fact
+  ansible.builtin.set_fact:
+    syncthing_device_id: "{{ syncthing_device_id_result.stdout | trim }}"

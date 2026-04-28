@@ -1,7 +1,15 @@
 ---
-- name: Restart syncthing
+- name: Restart syncthing on Linux
   ansible.builtin.systemd:
-    name: "syncthing@{{ syncthing_user }}.service"
+    name: "{{ syncthing_service_name }}"
     state: restarted
     daemon_reload: true
+  when: ansible_os_family != 'Windows'
+  listen: restart syncthing
+
+- name: Restart syncthing on Windows
+  ansible.windows.win_service:
+    name: "{{ syncthing_service_name }}"
+    state: restarted
+  when: ansible_os_family == 'Windows'
   listen: restart syncthing

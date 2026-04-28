@@ -5,6 +5,12 @@ all:
       hosts:
         sync-server.example.com:
           ansible_host: 192.168.1.10
+          # Example Windows sender settings:
+          # ansible_connection: winrm
+          # ansible_user: Administrator
+          # ansible_password: "[REDACTED:password]"
+          # syncthing_server_folder_paths:
+          #   shared-data: "C:\\Syncthing\\shared-data"
 
     syncthing_clients:
       hosts:
@@ -17,3 +23,9 @@ all:
           # Override folder destination on this client:
           # syncthing_client_folder_paths:
           #   shared-data: "/custom/path/shared-data"
+          # Example Windows receiver settings:
+          # ansible_connection: winrm
+          # ansible_user: Administrator
+          # ansible_password: "[REDACTED:password]"
+          # syncthing_client_folder_paths:
+          #   shared-data: "C:\\Syncthing\\shared-data"

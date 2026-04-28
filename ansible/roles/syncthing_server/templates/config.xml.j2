@@ -1,6 +1,6 @@
 <configuration version="37">
 {% for folder in syncthing_folders %}
-    <folder id="{{ folder.id }}" label="{{ folder.label }}" path="{{ folder.server_path }}" type="sendonly" rescanIntervalS="3600" fsWatcherEnabled="true" fsWatcherDelayS="10">
+    <folder id="{{ folder.id }}" label="{{ folder.label }}" path="{{ syncthing_server_folder_paths[folder.id] | default(folder.server_path) }}" type="sendonly" rescanIntervalS="3600" fsWatcherEnabled="true" fsWatcherDelayS="10">
         <filesystemType>basic</filesystemType>
         <device id="{{ syncthing_device_id }}"></device>
 {% for client in groups['syncthing_clients'] %}

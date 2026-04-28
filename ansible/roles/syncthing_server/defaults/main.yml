@@ -1,3 +1,14 @@
 ---
 syncthing_user: syncthing
-syncthing_config_dir: "/var/lib/syncthing/.local/state/syncthing"
+syncthing_home_dir: "{{ 'C:\\ProgramData\\Syncthing' if ansible_os_family == 'Windows' else '/var/lib/syncthing' }}"
+syncthing_config_dir: "{{ syncthing_home_dir if ansible_os_family == 'Windows' else syncthing_home_dir ~ '/.local/state/syncthing' }}"
+syncthing_binary: "{{ ((ansible_env.ChocolateyInstall | default('C:\\ProgramData\\chocolatey')) ~ '\\bin\\syncthing.exe') if ansible_os_family == 'Windows' else 'syncthing' }}"
+syncthing_service_name: "{{ 'Syncthing' if ansible_os_family == 'Windows' else 'syncthing@' ~ syncthing_user ~ '.service' }}"
+syncthing_server_folder_paths: {}
+syncthing_windows_service_username: LocalSystem
+syncthing_windows_service_password: null
+syncthing_windows_service_display_name: Syncthing
+syncthing_windows_service_description: Syncthing file synchronization service
+syncthing_windows_service_path: >-
+  "{{ syncthing_binary }}" serve --home="{{ syncthing_config_dir }}"
+  --no-browser --no-console --no-restart

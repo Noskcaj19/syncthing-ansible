@@ -1,0 +1,45 @@
+---
+- name: Create client folder directories on Windows
+  ansible.windows.win_file:
+    path: "{{ syncthing_client_folder_paths[item.id] | default(item.client_path) }}"
+    state: directory
+  loop: "{{ syncthing_folders }}"
+
+- name: Template client folder allowlists on Windows
+  ansible.windows.win_template:
+    src: "{{ playbook_dir }}/templates/folder-allowlist.stignore.j2"
+    dest: "{{ syncthing_client_folder_paths[folder.id] | default(folder.client_path) }}\\.stignore"
+  loop: "{{ syncthing_folders }}"
+  loop_control:
+    loop_var: folder
+    label: "{{ folder.id }}"
+  when: folder.include_paths is defined and folder.include_paths | length > 0
+  notify: restart syncthing
+
+- name: Remove client folder allowlists on Windows when not configured
+  ansible.windows.win_file:
+    path: "{{ syncthing_client_folder_paths[folder.id] | default(folder.client_path) }}\\.stignore"
+    state: absent
+  loop: "{{ syncthing_folders }}"
+  loop_control:
+    loop_var: folder
+    label: "{{ folder.id }}"
+  when: folder.include_paths is not defined or folder.include_paths | length == 0
+  notify: restart syncthing
+
+- name: Template client config.xml on Windows
+  ansible.windows.win_template:
+    src: config.xml.j2
+    dest: "{{ syncthing_config_dir }}\\config.xml"
+  notify: restart syncthing
+
+- name: Enable and start syncthing service on Windows
+  ansible.windows.win_service:
+    name: "{{ syncthing_service_name }}"
+    display_name: "{{ syncthing_windows_service_display_name }}"
+    description: "{{ syncthing_windows_service_description }}"
+    path: "{{ syncthing_windows_service_path }}"
+    start_mode: auto
+    state: started
+    username: "{{ syncthing_windows_service_username }}"
+    password: "{{ syncthing_windows_service_password if syncthing_windows_service_password is not none else omit }}"

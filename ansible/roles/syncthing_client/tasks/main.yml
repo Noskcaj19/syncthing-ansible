@@ -1,50 +1,8 @@
 ---
-- name: Create client folder directories
-  ansible.builtin.file:
-    path: "{{ syncthing_client_folder_paths[item.id] | default(item.client_path) }}"
-    state: directory
-    owner: "{{ syncthing_user }}"
-    group: "{{ syncthing_user }}"
-    mode: "0750"
-  loop: "{{ syncthing_folders }}"
+- name: Run syncthing client tasks on Linux
+  ansible.builtin.include_tasks: linux.yml
+  when: ansible_os_family != 'Windows'
 
-- name: Template client folder allowlists
-  ansible.builtin.template:
-    src: "{{ playbook_dir }}/templates/folder-allowlist.stignore.j2"
-    dest: "{{ syncthing_client_folder_paths[folder.id] | default(folder.client_path) }}/.stignore"
-    owner: "{{ syncthing_user }}"
-    group: "{{ syncthing_user }}"
-    mode: "0640"
-  loop: "{{ syncthing_folders }}"
-  loop_control:
-    loop_var: folder
-    label: "{{ folder.id }}"
-  when: folder.include_paths is defined and folder.include_paths | length > 0
-  notify: restart syncthing
-
-- name: Remove client folder allowlists when not configured
-  ansible.builtin.file:
-    path: "{{ syncthing_client_folder_paths[folder.id] | default(folder.client_path) }}/.stignore"
-    state: absent
-  loop: "{{ syncthing_folders }}"
-  loop_control:
-    loop_var: folder
-    label: "{{ folder.id }}"
-  when: folder.include_paths is not defined or folder.include_paths | length == 0
-  notify: restart syncthing
-
-- name: Template client config.xml
-  ansible.builtin.template:
-    src: config.xml.j2
-    dest: "{{ syncthing_config_dir }}/config.xml"
-    owner: "{{ syncthing_user }}"
-    group: "{{ syncthing_user }}"
-    mode: "0600"
-  notify: restart syncthing
-
-- name: Enable and start syncthing service
-  ansible.builtin.systemd:
-    name: "syncthing@{{ syncthing_user }}.service"
-    enabled: true
-    state: started
-    daemon_reload: true
+- name: Run syncthing client tasks on Windows
+  ansible.builtin.include_tasks: windows.yml
+  when: ansible_os_family == 'Windows'

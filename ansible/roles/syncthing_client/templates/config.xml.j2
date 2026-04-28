@@ -1,6 +1,6 @@
 {% set server_host = groups['syncthing_server'][0] %}
 {% set server_device_id = hostvars[server_host].syncthing_device_id %}
-{% set server_address = hostvars[server_host].ansible_host %}
+{% set server_address = hostvars[server_host].ansible_host | default(server_host) %}
 <configuration version="37">
 {% for folder in syncthing_folders %}
     <folder id="{{ folder.id }}" label="{{ folder.label }}" path="{{ syncthing_client_folder_paths[folder.id] | default(folder.client_path) }}" type="receiveonly" rescanIntervalS="3600" fsWatcherEnabled="true" fsWatcherDelayS="10">
